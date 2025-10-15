@@ -1,0 +1,158 @@
+{% extends "health_app/base.html" %}
+{% block extra_head %}
+<style>
+  .vote-options {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+  .vote-option {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    cursor: pointer;
+    min-height: 100px;
+  }
+  .vote-label {
+    font-size: 0.9em;
+    color: #555;
+    text-transform: uppercase;
+    margin-top: 10px;
+    text-align: center;
+  }
+  .vote-option input[type="radio"] {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid #ccc;
+    appearance: none;
+    background-color: white;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    position: relative;
+    display: block;
+    margin: 0 auto;
+  }
+  .vote-option input[type="radio"]:checked {
+    border-width: 0;
+    color: white;
+    background-color: #777;
+  }
+  /* Status colors */
+  .vote-option input[type="radio"][value="Red"] {
+    border-color: red;
+  }
+  .vote-option input[type="radio"][value="Red"]:checked {
+    background-color: red;
+  }
+  .vote-option input[type="radio"][value="Yellow"] {
+    border-color: gold;
+  }
+  .vote-option input[type="radio"][value="Yellow"]:checked {
+    background-color: gold;
+  }
+  .vote-option input[type="radio"][value="Green"] {
+    border-color: green;
+  }
+  .vote-option input[type="radio"][value="Green"]:checked {
+    background-color: green;
+  }
+  /* Trend colors */
+  .vote-option input[type="radio"][name="progress"][value="Improving"] {
+    border-color: green;
+  }
+  .vote-option input[type="radio"][name="progress"][value="Improving"]:checked {
+    background-color: green;
+  }
+  .vote-option input[type="radio"][name="progress"][value="Stable"] {
+    border-color: gold;
+  }
+  .vote-option input[type="radio"][name="progress"][value="Stable"]:checked {
+    background-color: gold;
+  }
+  .vote-option input[type="radio"][name="progress"][value="Worsening"] {
+    border-color: red;
+  }
+  .vote-option input[type="radio"][name="progress"][value="Worsening"]:checked {
+    background-color: red;
+  }
+  .vote-option input[type="radio"]:checked::after {
+    content: '\2713';
+    font-size: 24px;
+    font-weight: bold;
+    color: white;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .vote-option input[type="radio"]:not(:checked) {
+    display: inline-block;
+  }
+</style>
+{% endblock %}
+{% block content %}
+<h2>Vote: {{ team.teamName }}</h2>
+{% if card %}
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="card-title">{{ card.cardTitle }}</h5>
+        </div>
+        <div class="card-body">
+            {% if card.cardImage %}
+                <img src="{{ card.cardImage.url }}" alt="{{ card.cardTitle }}" class="img-fluid mb-3" style="max-height: 150px;">
+            {% endif %}
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <h6><span class="badge bg-success">Green</span> Description:</h6>
+                    <p>{{ card.cardDescGreen|default:"(No description provided)" }}</p>
+                </div>
+                <div class="col-md-6">
+                    <h6><span class="badge bg-danger">Red</span> Description:</h6>
+                    <p>{{ card.cardDescRed|default:"(No description provided)" }}</p>
+                </div>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="card_id" value="{{ card.pk }}">
+                <div class="mb-4">
+                    <label class="form-label d-block text-center mb-3">{{ form.voteValue.label }}:</label>
+                    <div class="vote-options">
+                        {% for radio in form.voteValue %}
+                        <label class="vote-option" for="{{ radio.id_for_label }}">
+                            <span class="vote-label">{{ radio.choice_label }}</span>
+                            {{ radio.tag }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                    {% if form.vote.errors %}
+                        <div class="text-danger text-center">{{ form.vote.errors }}</div>
+                    {% endif %}
+                </div>
+                <div class="mb-4">
+                    <label class="form-label d-block text-center mb-3">{{ form.progress.label }}:</label>
+                    <div class="vote-options">
+                        {% for radio in form.progress %}
+                        <label class="vote-option" for="{{ radio.id_for_label }}">
+                            <span class="vote-label">{{ radio.choice_label }}</span>
+                            {{ radio.tag }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                    {% if form.progress.errors %}
+                        <div class="text-danger text-center">{{ form.progress.errors }}</div>
+                    {% endif %}
+                </div>
+                <button type="submit" class="btn btn-primary">Submit Vote & Next Card</button>
+            </form>
+        </div>
+    </div>
+{% else %}
+    <div class="alert alert-success" role="alert">
+        You have completed voting for all cards for this team.
+    </div>
+    <a href="{% url 'health_app:home' %}" class="btn btn-secondary">Back to Home</a>
+    <a href="{% url 'health_app:visualize_results' %}" class="btn btn-info">View Results</a>
+{% endif %}
+{% endblock %}

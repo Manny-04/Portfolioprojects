@@ -1,0 +1,10 @@
+{% extends "health_app/base.html" %}
+{% block content %}
+<h2>Error</h2>
+<div class="alert alert-danger" role="alert">
+    <h4 class="alert-heading">An Error Occurred</h4>
+    <p>{{ message|default:"An unexpected error occurred. Please try again or contact support." }}</p>
+    <hr>
+    <p class="mb-0">You can return to the <a href="{% url 'health_app:home' %}" class="alert-link">home page</a>.</p>
+</div>
+{% endblock %}

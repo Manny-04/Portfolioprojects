@@ -1,0 +1,17 @@
+{% extends "health_app/base.html" %}
+{% block content %}
+<div class="text-center">
+    <h1>Welcome to the Sky Health Check Application</h1>
+    <p class="lead">Assess and visualise your team's health.</p>
+    {% if user.is_authenticated %}
+        <p>You are logged in as {{ user.username }}.</p>
+        {# Corrected URL names #}
+        <a href="{% url 'health_app:select_session_for_voting' %}" class="btn btn-primary">Start Voting</a>
+        <a href="{% url 'health_app:visualize_results' %}" class="btn btn-secondary">View Results</a>
+    {% else %}
+        <p>Please log in or sign up to continue.</p>
+        <a href="{% url 'health_app:login' %}" class="btn btn-primary">Login</a>
+        <a href="{% url 'health_app:register' %}" class="btn btn-secondary">Sign Up</a>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "health_app/base.html" %}
+{% block content %}
+<h2>User Profile</h2>
+{% if staff %}
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title">{{ staff.user.username }}</h5>
+            <p class="card-text">
+                <strong>Name:</strong> {{ staff.staffName }}<br>
+                <strong>Email:</strong> {{ staff.user.email }}<br>
+                <strong>Role:</strong> {{ staff.staffRole }}<br>
+                {% if staff.team %}
+                    <strong>Team:</strong> {{ staff.team.teamName }}<br>
+                {% endif %}
+                {% if staff.department %}
+                    <strong>Department:</strong> {{ staff.department.deptName }}<br>
+                {% endif %}
+            </p>
+        </div>
+    </div>
+{% elif user.is_authenticated %}
+    <div class="alert alert-warning" role="alert">
+        Your staff profile could not be found. Please contact an administrator.
+    </div>
+{% else %}
+    <p>Please log in to view your profile.</p>
+{% endif %}
+{% endblock %}

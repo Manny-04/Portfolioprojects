@@ -1,0 +1,23 @@
+{% extends "health_app/base.html" %}
+{% block content %}
+<h2>Select Team for Voting</h2>
+{% if not teams %}
+    <div class="alert alert-warning" role="alert">
+        You are not currently assigned to a team. Please contact an administrator.
+    </div>
+{% else %}
+    <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label for="teamSelect" class="form-label">Select Your Team:</label>
+            <select class="form-select" id="teamSelect" name="team" required>
+                {% for team in teams %}
+                    <option value="{{ team.pk }}">{{ team.teamName }}</option>
+                {% endfor %}
+            </select>
+            <div id="teamHelp" class="form-text">You can only vote for the team you are assigned to.</div>
+        </div>
+        <button type="submit" class="btn btn-primary">Proceed to Vote</button>
+    </form>
+{% endif %}
+{% endblock %}
